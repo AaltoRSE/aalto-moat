@@ -1,10 +1,11 @@
 # Aalto MOAT
 
-This repository contains scripts and configurations that configure
-[moat](https://github.com/AaltoRSE/moat) on Aalto systems with
-[moat-install](https://github.com/AaltoRSE/moat-install).
+This repository contains installation scripts,
+configurations and other things that make it easier to use
+[moat](https://github.com/AaltoRSE/moat) on Aalto systems to
+containerize AI agents.
 
+Harnesses are configured using
+[moat-harness-conf](https://github.com/AaltoRSE/moat-harness-conf).
 This makes Aalto's LLM endpoints available in harnesses that are
-run in a moat.
-
-
+then run in a moated environment.
