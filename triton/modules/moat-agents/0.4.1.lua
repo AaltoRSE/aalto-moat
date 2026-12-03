@@ -22,7 +22,7 @@ if mode() == "load" then
   LmodMessage("")
   LmodMessage("After obtaining llm-gateway or Aalto Azure keys run:")
   LmodMessage("")
-  LmodMessage("    moat-install")
+  LmodMessage("    moat-harness-conf")
   LmodMessage("")
   LmodMessage("This will create a fake home directory for the agents in $WRKDIR/agents-home")
   LmodMessage("and it will configure the harnesses' so that they use Aalto provided LLMs.")
@@ -47,7 +47,7 @@ end
 
 setenv("MOAT_CONFIG", "/appl/manual_installations/software/moat-agents/0.4.1/moat-config.yaml")
 
-depends_on("moat-install/0.2.2")
+depends_on("moat-harness-conf/0.3.0")
 depends_on("moat/0.4.1")
 
 subprocess("mkdir -p /tmp/moat")
