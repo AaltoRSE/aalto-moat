@@ -7,9 +7,11 @@
       "api_key_env": "AALTO_LLM_GATEWAY_KEY",
       "auth": "bearer",
       "default_model": "zai-org/GLM-5.3-Flash",
-      "pi_api": "openai-completions",
-      "opencode_npm": "@ai-sdk/openai-compatible",
-      "codex_disable_response_storage": false
+      "adapter_settings": {
+        "pi": {"api": "openai-responses"},
+        "opencode": {"npm": "@ai-sdk/openai-compatible"},
+        "codex": {"disable_response_storage": false, "profile": "gateway"}
+      }
     },
     {
       "name": "aalto-azure",
@@ -18,9 +20,11 @@
       "api_key_env": "AALTO_AZURE_KEY",
       "auth": "bearer",
       "default_model": "gpt-5-2025-08-07",
-      "pi_api": "openai-responses",
-      "opencode_npm": "@ai-sdk/openai",
-      "codex_disable_response_storage": true
+      "adapter_settings": {
+        "pi": {"api": "openai-responses"},
+        "opencode": {"npm": "@ai-sdk/openai-compatible"},
+        "codex": {"disable_response_storage": false}
+      }
     }
   ]
 }
