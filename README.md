@@ -14,4 +14,4 @@ then run in a moated environment.
 
 ### Aalto Ubuntu
 
-Check [aalto_ubuntu/README.md](aalto_ubuntu/README.md)
+Check [aalto-ubuntu/README.md](aalto-ubuntu/README.md)
