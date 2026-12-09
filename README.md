@@ -9,3 +9,9 @@ Harnesses are configured using
 [moat-harness-conf](https://github.com/AaltoRSE/moat-harness-conf).
 This makes Aalto's LLM endpoints available in harnesses that are
 then run in a moated environment.
+
+## Installation
+
+### Aalto Ubuntu
+
+Check [aalto_ubuntu/README.md](aalto_ubuntu/README.md)
