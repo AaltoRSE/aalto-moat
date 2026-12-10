@@ -18,4 +18,4 @@ Check [aalto-ubuntu/README.md](aalto-ubuntu/README.md)
 
 ### Aalto Windows
 
-Check [aalto-windows-wsl/README.md](aalto--windows-wsl/README.md)
+Check [aalto-windows-wsl/README.md](aalto-windows-wsl/README.md)
