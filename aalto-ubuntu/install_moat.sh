@@ -50,6 +50,11 @@ AGENTS_HOME_BASE="$HOME/agents-home"             # agent home directories
 MOAT_CONFIG="$CONFIG_DIR/moat-config.yaml"
 PROVIDERS_JSON="$HARNESS_CONFIG_DIR/providers.json"
 
+# Detect WSL2
+is_wsl() {
+    [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null
+}
+
 # Downloaded artifacts (platform-specific tarballs)
 MOAT_TARBALL="moat_$(uname -s)_$(uname -m).tar.gz"
 HARNESS_TARBALL="moat-harness-conf_$(uname -s)_$(uname -m).tar.gz"
@@ -170,6 +175,13 @@ check_aalto_network() {
 # Ensure curl, tar and apptainer are available, installing missing packages
 install_dependencies() {
     info "Checking dependencies..."
+    if is_wsl && ! command -v apptainer >/dev/null 2>&1; then
+        info "WSL detected: adding Apptainer PPA and FUSE dependencies..."
+        sudo add-apt-repository -y ppa:apptainer/ppa
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq curl tar squashfuse fuse2fs uidmap apptainer
+        return 0
+    fi
     ensure_command curl "$PKG_CURL"
     ensure_command tar "$PKG_TAR"
     ensure_command apptainer "$PKG_APPTAINER"
@@ -198,6 +210,9 @@ install_configs() {
 
     if [ -f "$MOAT_CONFIG" ]; then
         info "Existing config found at $MOAT_CONFIG -- leaving it untouched."
+    elif is_wsl; then
+        fetch "$CONFIG_BASE_URL/moat-config-wsl.yaml" "$MOAT_CONFIG"
+        info "Installed WSL config to $MOAT_CONFIG"
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
         info "Installed default config to $MOAT_CONFIG"
@@ -220,6 +235,15 @@ setup_providers() {
         warn "moat-harness-conf failed. You can re-run this script to retry."
     else
         info "Providers configured (agent homes under $AGENTS_HOME_BASE)."
+    fi
+}
+
+setup_wsl() {
+    is_wsl || return 0
+
+    if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+        printf '\n# Added by install_moat.sh\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
+        info "Added $BIN_DIR to ~/.bashrc."
     fi
 }
 
@@ -246,6 +270,7 @@ do_install() {
     install_binaries
     install_configs
     setup_providers
+    setup_wsl
     check_path
 
     info "Installation finished. Summary:"

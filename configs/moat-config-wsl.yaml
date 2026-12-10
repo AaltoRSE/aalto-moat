@@ -1,0 +1,31 @@
+envs:
+    agents:
+        command: bash
+        home: $HOME/agents-home
+        mountcwd: true
+        mounts:
+            - /tmp/moat:/tmp
+    vscode:
+        command: env DONT_PROMPT_WSL_INSTALL=1 code --wait $PWD
+        home: $HOME/agents-home
+        mountcwd: true
+        mounts:
+            - $HOME/moat/agent-projects
+            - /run/user/$UID/moat/vscode:/run/user/$UID
+            - /run/user/$UID/wayland-0
+            - /run/dbus
+            - /tmp/moat:/tmp
+            - /tmp/.X11-unix
+            - /dev:/dev
+    vscodium:
+        command: env DONT_PROMPT_WSL_INSTALL=1 codium --wait $PWD
+        home: $HOME/agents-home
+        mountcwd: true
+        mounts:
+            - $HOME/moat/agent-projects
+            - /run/user/$UID/moat/vscodium:/run/user/$UID
+            - /run/user/$UID/wayland-0
+            - /run/dbus
+            - /tmp/moat:/tmp
+            - /tmp/.X11-unix
+            - /dev:/dev
