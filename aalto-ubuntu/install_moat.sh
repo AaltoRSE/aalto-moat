@@ -211,7 +211,7 @@ install_configs() {
     if [ -f "$MOAT_CONFIG" ]; then
         info "Existing config found at $MOAT_CONFIG -- leaving it untouched."
     elif is_wsl; then
-        fetch "https://raw.githubusercontent.com/p3d2/aalto-moat/refs/heads/main/configs/moat-config-wsl.yaml" "$MOAT_CONFIG"
+        fetch "$CONFIG_BASE_URL/moat-config-wsl.yaml" "$MOAT_CONFIG"
         info "Installed WSL config to $MOAT_CONFIG"
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
