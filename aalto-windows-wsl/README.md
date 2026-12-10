@@ -53,17 +53,13 @@ During setup, you will be prompted for your Aalto LLM Gateway API key:
 
 ---
 
-## Step 4: Quick Start
+## Step 4: Opening a Project in `moat`
 
-Always `cd` into a **specific project folder** before launching `moat`—never run it from your Windows user root (`C:\Users\<username>`), or the sandbox will mount your entire Windows profile.
-
-- **From Windows (PowerShell / Command Prompt inside a project folder):**
-  ```powershell
-  wsl bash -ic "moat run -n vscode"
-  ```
-- **From Ubuntu (recommended for large repos, `git`, and faster builds):**
-  ```bash
-  mkdir -p ~/agent-projects/my-project && cd ~/agent-projects/my-project
-  moat run -n agents   # or: moat run -n vscode
-  ```
-  *(Inside VS Code's integrated terminal you are already inside the sandbox—run `opencode` directly, not `moat run`.)*
+1. Open your **project folder** in Windows File Explorer *(do not run `moat` from `C:\Users\<username>`, or the sandbox will mount your entire Windows profile)*.
+2. Click the File Explorer address bar (or press `Alt + D`), type `wsl`, and press `Enter`.
+3. In the Ubuntu terminal that opens, start your sandbox:
+   ```bash
+   moat run -n vscode   # Sandboxed VS Code
+   moat run -n agents   # Terminal agents (opencode, goose, etc.)
+   ```
+   *(Press `Y` to create folder and first time running moat will take time to build the image)*
