@@ -7,7 +7,7 @@ envs:
             - /tmp/moat:/tmp
     vscode:
         command: code --wait $PWD
-        home: /u/59/tuomiss1/unix/.local/share/code-app/home/
+        home: $HOME/agents-home/
         mounts:
             - $HOME/agent-projects
             - /run/user/$UID/moat/vscode:/run/user/$UID
@@ -15,7 +15,7 @@ envs:
             - /dev/full:/dev/full
     vscodium:
         command: codium --wait $PWD
-        home: /u/59/tuomiss1/unix/.local/share/code-app/home/
+        home: $HOME/agents-home/
         mounts:
             - $HOME/agent-projects
             - /run/user/$UID/moat/vscode:/run/user/$UID
