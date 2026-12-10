@@ -9,7 +9,7 @@
       "default_model": "zai-org/GLM-5.3-Flash",
       "adapter_settings": {
         "pi": {"api": "openai-responses"},
-        "opencode": {"npm": "@ai-sdk/openai-compatible"},
+        "opencode": {"npm": "@ai-sdk/openai"},
         "codex": {"disable_response_storage": false, "profile": "gateway"}
       }
     },
@@ -22,7 +22,7 @@
       "default_model": "gpt-5-2025-08-07",
       "adapter_settings": {
         "pi": {"api": "openai-responses"},
-        "opencode": {"npm": "@ai-sdk/openai-compatible"},
+        "opencode": {"npm": "@ai-sdk/openai"},
         "codex": {"disable_response_storage": false}
       }
     }
