@@ -175,6 +175,13 @@ check_aalto_network() {
 # Ensure curl, tar and apptainer are available, installing missing packages
 install_dependencies() {
     info "Checking dependencies..."
+    if is_wsl && ! command -v apptainer >/dev/null 2>&1; then
+        info "WSL detected: adding Apptainer PPA and FUSE dependencies..."
+        sudo add-apt-repository -y ppa:apptainer/ppa
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq curl tar squashfuse fuse2fs uidmap apptainer
+        return 0
+    fi
     ensure_command curl "$PKG_CURL"
     ensure_command tar "$PKG_TAR"
     ensure_command apptainer "$PKG_APPTAINER"
@@ -204,7 +211,7 @@ install_configs() {
     if [ -f "$MOAT_CONFIG" ]; then
         info "Existing config found at $MOAT_CONFIG -- leaving it untouched."
     elif is_wsl; then
-        fetch " https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/main/configs/moat-config-wsl.yaml" "$MOAT_CONFIG"
+        fetch " https://raw.githubusercontent.com/p3d2/aalto-moat/refs/heads/main/configs/moat-config-wsl.yaml" "$MOAT_CONFIG"
         info "Installed WSL config to $MOAT_CONFIG"
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
