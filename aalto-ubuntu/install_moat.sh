@@ -50,6 +50,11 @@ AGENTS_HOME_BASE="$HOME/agents-home"             # agent home directories
 MOAT_CONFIG="$CONFIG_DIR/moat-config.yaml"
 PROVIDERS_JSON="$HARNESS_CONFIG_DIR/providers.json"
 
+# Detect WSL2
+is_wsl() {
+    [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null
+}
+
 # Downloaded artifacts (platform-specific tarballs)
 MOAT_TARBALL="moat_$(uname -s)_$(uname -m).tar.gz"
 HARNESS_TARBALL="moat-harness-conf_$(uname -s)_$(uname -m).tar.gz"
@@ -198,6 +203,9 @@ install_configs() {
 
     if [ -f "$MOAT_CONFIG" ]; then
         info "Existing config found at $MOAT_CONFIG -- leaving it untouched."
+    elif is_wsl; then
+        fetch "$CONFIG_BASE_URL/moat-config-wsl.yaml" "$MOAT_CONFIG"
+        info "Installed WSL config to $MOAT_CONFIG"
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
         info "Installed default config to $MOAT_CONFIG"
