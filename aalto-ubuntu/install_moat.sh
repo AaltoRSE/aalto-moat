@@ -175,11 +175,20 @@ check_aalto_network() {
 # Ensure curl, tar and apptainer are available, installing missing packages
 install_dependencies() {
     info "Checking dependencies..."
-    if is_wsl && ! command -v apptainer >/dev/null 2>&1; then
-        info "WSL detected: adding Apptainer PPA and FUSE dependencies..."
-        sudo add-apt-repository -y ppa:apptainer/ppa
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq curl tar squashfuse fuse2fs uidmap apptainer
+    if is_wsl; then
+        if ! command -v apptainer >/dev/null 2>&1 || ! command -v squashfuse >/dev/null 2>&1; then
+            info "WSL detected: adding Apptainer PPA and FUSE dependencies..."
+            sudo apt-get update
+            if ! command -v add-apt-repository >/dev/null 2>&1; then
+                sudo DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common
+            fi
+            sudo add-apt-repository -y ppa:apptainer/ppa
+            sudo apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+                curl tar squashfuse fuse2fs uidmap apptainer
+        else
+            info "WSL dependencies (apptainer, squashfuse) are already installed."
+        fi
         return 0
     fi
     ensure_command curl "$PKG_CURL"
