@@ -191,29 +191,8 @@ install_binaries() {
     info "Binaries installed to $BIN_DIR (existing files overwritten)."
 }
 
-# If the session is Wayland, add the Wayland socket as a mount to the
-# vscode and vscodium environments so their sandboxes can reach the
-# display server. Only run right after the template config was created;
-# an existing user config is never touched. The mount path keeps $UID
-# literal (single quotes) -- moat expands it per user at runtime.
-# Called from install_configs; needs the moat binary, not the harnesses.
-configure_wayland() {
-    if [ "${XDG_SESSION_TYPE:-}" != "wayland" ]; then
-        info "Session type is '${XDG_SESSION_TYPE:-unknown}', not wayland -- skipping Wayland socket mounts."
-        return 0
-    fi
-    info "Wayland session detected -- adding Wayland socket mounts for vscode and vscodium..."
-    if ! "$BIN_DIR/moat" config append envs.vscode.mounts '/run/user/$UID/wayland-0'; then
-        warn "Failed to add the Wayland socket mount to the vscode environment."
-    fi
-    if ! "$BIN_DIR/moat" config append envs.vscodium.mounts '/run/user/$UID/wayland-0'; then
-        warn "Failed to add the Wayland socket mount to the vscodium environment."
-    fi
-}
-
 # Fetch the configuration files. moat-config.yaml is never overwritten;
-# providers.json is refreshed on every run. A freshly created template
-# config is adapted to the user's system (see configure_wayland).
+# providers.json is refreshed on every run.
 install_configs() {
     mkdir -p "$CONFIG_DIR" "$HARNESS_CONFIG_DIR"
 
@@ -222,7 +201,6 @@ install_configs() {
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
         info "Installed default config to $MOAT_CONFIG"
-        configure_wayland
     fi
 
     fetch "$CONFIG_BASE_URL/providers.json" "$PROVIDERS_JSON"
