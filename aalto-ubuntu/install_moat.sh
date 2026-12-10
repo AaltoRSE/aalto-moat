@@ -238,6 +238,15 @@ setup_providers() {
     fi
 }
 
+setup_wsl() {
+    is_wsl || return 0
+
+    if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+        printf '\n# Added by install_moat.sh\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
+        info "Added $BIN_DIR to ~/.bashrc."
+    fi
+}
+
 # Warn (but do not fail) if the binary directory is not on PATH
 check_path() {
     case ":$PATH:" in
@@ -261,6 +270,7 @@ do_install() {
     install_binaries
     install_configs
     setup_providers
+    setup_wsl
     check_path
 
     info "Installation finished. Summary:"
