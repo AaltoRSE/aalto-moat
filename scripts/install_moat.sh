@@ -13,8 +13,11 @@
 #   ~/agents-home                     agent home directories
 #                                     (created by moat-harness-conf)
 #
-# System packages curl, tar and apptainer are installed if missing, via
-# aptdcon (PackageKit) with a sudo apt-get fallback.
+# On Linux, system packages curl, tar and apptainer are installed if
+# missing, via aptdcon (PackageKit) with a sudo apt-get fallback. On
+# macOS nothing is installed: curl and tar ship with the system, and
+# Docker (the only runtime moat supports there) is only checked for --
+# if it is missing, the user is told how to install it.
 #
 # LLM provider setup (moat-harness-conf) only runs when the machine is
 # connected to the Aalto network.
@@ -172,9 +175,47 @@ check_aalto_network() {
     warn "Re-run this script from the Aalto network to set them up."
 }
 
+# Check that Docker is available on macOS. moat supports only the Docker
+# runtime there, and Docker Desktop cannot be installed non-interactively
+# from a script, so nothing is installed: the user is advised instead.
+# Always non-fatal so the rest of the installation can proceed.
+check_docker_macos() {
+    if ! command -v docker >/dev/null 2>&1; then
+        local dmg_url
+        if [ "$(uname -m)" = "arm64" ]; then
+            dmg_url="https://desktop.docker.com/mac/main/arm64/Docker.dmg"
+        else
+            dmg_url="https://desktop.docker.com/mac/main/amd64/Docker.dmg"
+        fi
+        warn "Docker is not installed. moat on macOS requires Docker Desktop."
+        warn "Install Docker Desktop from https://www.docker.com/products/docker-desktop/"
+        warn "or download the dmg installer for this machine directly from"
+        warn "$dmg_url"
+        warn "Then start Docker Desktop and re-run this script."
+    elif ! docker info >/dev/null 2>&1; then
+        warn "Docker is installed, but its daemon is not reachable."
+        warn "Start Docker Desktop, wait for it to finish starting, then re-run this script."
+    else
+        info "Docker is installed and running."
+    fi
+}
+
 # Ensure curl, tar and apptainer are available, installing missing packages
+# (Linux). On macOS, curl and tar ship with the system and Docker is only
+# checked for (see check_docker_macos).
 install_dependencies() {
     info "Checking dependencies..."
+    if [ "$(uname -s)" = "Darwin" ]; then
+        for cmd in curl tar; do
+            if command -v "$cmd" >/dev/null 2>&1; then
+                info "'$cmd' is already installed."
+            else
+                warn "'$cmd' not found, although it normally ships with macOS."
+            fi
+        done
+        check_docker_macos
+        return 0
+    fi
     if is_wsl && ! command -v apptainer >/dev/null 2>&1; then
         info "WSL detected: adding Apptainer PPA and FUSE dependencies..."
         sudo add-apt-repository -y ppa:apptainer/ppa
@@ -203,8 +244,29 @@ install_binaries() {
     info "Binaries installed to $BIN_DIR (existing files overwritten)."
 }
 
+# If the session is Wayland, add the Wayland socket as a mount to the
+# vscode and vscodium environments so their sandboxes can reach the
+# display server. Only run right after the template config was created;
+# an existing user config is never touched. The mount path keeps $UID
+# literal (single quotes) -- moat expands it per user at runtime.
+# Called from install_configs; needs the moat binary, not the harnesses.
+configure_wayland() {
+    if [ "${XDG_SESSION_TYPE:-}" != "wayland" ]; then
+        info "Session type is '${XDG_SESSION_TYPE:-unknown}', not wayland -- skipping Wayland socket mounts."
+        return 0
+    fi
+    info "Wayland session detected -- adding Wayland socket mounts for vscode and vscodium..."
+    if ! "$BIN_DIR/moat" -c $MOAT_CONFIG config append envs.vscode.mounts '/run/user/$UID/wayland-0'; then
+        warn "Failed to add the Wayland socket mount to the vscode environment."
+    fi
+    if ! "$BIN_DIR/moat" -c $MOAT_CONFIG config append envs.vscodium.mounts '/run/user/$UID/wayland-0'; then
+        warn "Failed to add the Wayland socket mount to the vscodium environment."
+    fi
+}
+
 # Fetch the configuration files. moat-config.yaml is never overwritten;
-# providers.json is refreshed on every run.
+# providers.json is refreshed on every run. A freshly created template
+# config is adapted to the user's system (see configure_wayland).
 install_configs() {
     mkdir -p "$CONFIG_DIR" "$HARNESS_CONFIG_DIR"
 
@@ -216,6 +278,7 @@ install_configs() {
     else
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
         info "Installed default config to $MOAT_CONFIG"
+        configure_wayland
     fi
 
     fetch "$CONFIG_BASE_URL/providers.json" "$PROVIDERS_JSON"
@@ -252,9 +315,13 @@ check_path() {
     case ":$PATH:" in
         *":$BIN_DIR:"*) ;;
         *)
+            local rcfile="$HOME/.bashrc"
+            case "${SHELL:-}" in
+                */zsh) rcfile="$HOME/.zshrc" ;;
+            esac
             warn "$BIN_DIR is not on your PATH."
             warn "Fix with:  export PATH=\"$BIN_DIR:\$PATH\""
-            warn "Add that line to your ~/.bashrc to make it permanent."
+            warn "Add that line to your $rcfile to make it permanent."
             ;;
     esac
 }
@@ -340,8 +407,11 @@ this script):
   $AGENTS_HOME_BASE                    agent home directories
                                        (created by moat-harness-conf)
 
-System packages curl, tar and apptainer are installed if missing, using
-aptdcon (PackageKit) or, as a fallback, sudo apt-get.
+On Linux, system packages curl, tar and apptainer are installed if
+missing, using aptdcon (PackageKit) or, as a fallback, sudo apt-get.
+On macOS nothing is installed: curl and tar ship with the system, and
+Docker (the only container runtime moat supports there) is checked for,
+with instructions printed if it is missing or not running.
 
 Notes:
   - LLM provider setup only runs when connected to the Aalto network;
