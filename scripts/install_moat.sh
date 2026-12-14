@@ -264,9 +264,24 @@ configure_wayland() {
     fi
 }
 
+# On macOS, set the default runtime to docker (moat only supports
+# Docker Desktop there -- see check_docker_macos). Only run right after
+# the template config was created; an existing user config is never
+# touched. Called from install_configs; needs the moat binary.
+configure_runtime() {
+    if [ "$(uname -s)" != "Darwin" ]; then
+        return 0
+    fi
+    info "macOS detected -- setting default runtime to docker..."
+    if ! "$BIN_DIR/moat" -c $MOAT_CONFIG config set defaults.runtime docker; then
+        warn "Failed to set the default runtime to docker."
+    fi
+}
+
 # Fetch the configuration files. moat-config.yaml is never overwritten;
 # providers.json is refreshed on every run. A freshly created template
-# config is adapted to the user's system (see configure_wayland).
+# config is adapted to the user's system (see configure_wayland and
+# configure_runtime).
 install_configs() {
     mkdir -p "$CONFIG_DIR" "$HARNESS_CONFIG_DIR"
 
@@ -279,6 +294,7 @@ install_configs() {
         fetch "$CONFIG_BASE_URL/moat-config.yaml" "$MOAT_CONFIG"
         info "Installed default config to $MOAT_CONFIG"
         configure_wayland
+        configure_runtime
     fi
 
     fetch "$CONFIG_BASE_URL/providers.json" "$PROVIDERS_JSON"
