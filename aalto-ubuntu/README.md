@@ -19,7 +19,7 @@ All paths and download URLs are defined as variables at the top of the script.
 ## Usage
 
 ```bash
-curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/main/aalto-ubuntu/install_moat.sh
+curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/main/scripts/install_moat.sh
 bash install_moat.sh
 ```
 

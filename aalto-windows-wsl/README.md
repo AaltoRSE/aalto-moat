@@ -42,7 +42,7 @@ If Ubuntu is not already open, start it from the Start menu (or run `wsl` in Pow
 
 ```bash
 cd ~
-curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/main/aalto-ubuntu/install_moat.sh
+curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/main/scripts/install_moat.sh
 bash install_moat.sh && source ~/.bashrc
 ```
 
