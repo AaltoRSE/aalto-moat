@@ -7,8 +7,15 @@
       "api_key_env": "AALTO_LLM_GATEWAY_KEY",
       "auth": "bearer",
       "default_model": "zai-org/GLM-5.3-Flash",
+      "info_messages": {
+        "question_message": "LLM gateway hosts Aalto SciComp locally hosted LLM models. See https://llm-gateway.aalto.fi/ for more information.",
+        "api_key_message": "To get a key, go to https://llm-gateway.aalto.fi/keys and create a key. Copy it here."
+      },
       "adapter_settings": {
-        "pi": {"api": "openai-responses"},
+        "pi": {
+          "api": "openai-responses",
+          "input": ["text", "image"]
+        },
         "opencode": {"npm": "@ai-sdk/openai"},
         "codex": {"disable_response_storage": false, "profile": "gateway"}
       }
@@ -21,7 +28,10 @@
       "auth": "bearer",
       "default_model": "gpt-5-2025-08-07",
       "adapter_settings": {
-        "pi": {"api": "openai-responses"},
+        "pi": {
+          "api": "openai-responses",
+          "input": ["text", "image"]
+        },
         "opencode": {"npm": "@ai-sdk/openai"},
         "codex": {"disable_response_storage": false}
       }
