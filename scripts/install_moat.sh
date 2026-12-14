@@ -319,9 +319,14 @@ setup_providers() {
         return 0
     fi
     info "Configuring LLM providers with moat-harness-conf..."
+    local extra_flags=""
+    if [ "$(uname -s)" = "Darwin" ]; then
+        extra_flags="--plain"
+    fi
     if ! "$BIN_DIR/moat-harness-conf" \
         --home-base "$AGENTS_HOME_BASE" \
-        --provider-specification "$PROVIDERS_JSON"; then
+        --provider-specification "$PROVIDERS_JSON" \
+        $extra_flags; then
         warn "moat-harness-conf failed. You can re-run this script to retry."
     else
         info "Providers configured (agent homes under $AGENTS_HOME_BASE)."
