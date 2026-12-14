@@ -215,10 +215,10 @@ configure_wayland() {
         return 0
     fi
     info "Wayland session detected -- adding Wayland socket mounts for vscode and vscodium..."
-    if ! "$BIN_DIR/moat" config append envs.vscode.mounts '/run/user/$UID/wayland-0'; then
+    if ! "$BIN_DIR/moat" -c $MOAT_CONFIG config append envs.vscode.mounts '/run/user/$UID/wayland-0'; then
         warn "Failed to add the Wayland socket mount to the vscode environment."
     fi
-    if ! "$BIN_DIR/moat" config append envs.vscodium.mounts '/run/user/$UID/wayland-0'; then
+    if ! "$BIN_DIR/moat" -c $MOAT_CONFIG config append envs.vscodium.mounts '/run/user/$UID/wayland-0'; then
         warn "Failed to add the Wayland socket mount to the vscodium environment."
     fi
 }
