@@ -10,6 +10,8 @@
 #   ~/.config/moat/moat-config.yaml   default sandbox configuration
 #                                     (an existing config is never overwritten)
 #   ~/.config/moat-install/providers.json   LLM provider specification
+#   ~/.bashrc or ~/.zshrc             PATH block for the binaries
+#                                     (added only with the user's consent)
 #   ~/agents-home                     agent home directories
 #                                     (created by moat-harness-conf)
 #
@@ -52,6 +54,10 @@ AGENTS_HOME_BASE="$HOME/agents-home"             # agent home directories
 
 MOAT_CONFIG="$CONFIG_DIR/moat-config.yaml"
 PROVIDERS_JSON="$HARNESS_CONFIG_DIR/providers.json"
+
+# Start marker of the PATH block added to the shell rc file; its presence
+# lets later runs detect the block (see path_block_present / check_path).
+PATH_BLOCK_START="# >>> moat install >>>"
 
 # Detect WSL2
 is_wsl() {
@@ -101,6 +107,24 @@ confirm() {
         return 1
     fi
     [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+
+# path_block_present <rcfile> -- true if the moat PATH block is already
+# present in the file, detected via its start marker.
+path_block_present() {
+    grep -qF "$PATH_BLOCK_START" "$1" 2>/dev/null
+}
+
+# add_path_block <rcfile> -- append the moat PATH block to the file. The
+# marker lines let later runs detect the block (path_block_present), so
+# the user is never asked about it twice.
+add_path_block() {
+    {
+        printf '\n%s\n' "$PATH_BLOCK_START"
+        printf '# Added by install_moat.sh: make the moat binaries available on PATH\n'
+        printf 'export PATH="%s:$PATH"\n' "$BIN_DIR"
+        printf '# <<< moat install <<<\n'
+    } >> "$1"
 }
 
 # fetch <url> <dest-file> -- download a file, die with a clear message on failure
@@ -333,29 +357,32 @@ setup_providers() {
     fi
 }
 
-setup_wsl() {
-    is_wsl || return 0
-
-    if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
-        printf '\n# Added by install_moat.sh\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
-        info "Added $BIN_DIR to ~/.bashrc."
-    fi
-}
-
-# Warn (but do not fail) if the binary directory is not on PATH
+# Ensure the binary directory is on PATH. If it is not, ask the user
+# whether to add a marked PATH block to ~/.bashrc (or ~/.zshrc); the
+# marker lets later runs detect the block and skip the question. A
+# 'no' answer is not recorded, so the question repeats on later runs
+# until the block is added. Never fails the installation. This also
+# covers WSL (no special case anymore).
 check_path() {
     case ":$PATH:" in
-        *":$BIN_DIR:"*) ;;
-        *)
-            local rcfile="$HOME/.bashrc"
-            case "${SHELL:-}" in
-                */zsh) rcfile="$HOME/.zshrc" ;;
-            esac
-            warn "$BIN_DIR is not on your PATH."
-            warn "Fix with:  export PATH=\"$BIN_DIR:\$PATH\""
-            warn "Add that line to your $rcfile to make it permanent."
-            ;;
+        *":$BIN_DIR:"*) return 0 ;;
     esac
+    local rcfile="$HOME/.bashrc"
+    case "${SHELL:-}" in
+        */zsh) rcfile="$HOME/.zshrc" ;;
+    esac
+    if path_block_present "$rcfile"; then
+        info "$rcfile already adds $BIN_DIR to the PATH (start a new shell, or 'source $rcfile', to pick it up)."
+        return 0
+    fi
+    warn "$BIN_DIR is not on your PATH."
+    if confirm "Add it permanently to $rcfile?"; then
+        add_path_block "$rcfile"
+        info "PATH block added to $rcfile -- takes effect in new shells (or: source $rcfile)."
+    else
+        warn "Fix with:  export PATH=\"$BIN_DIR:\$PATH\""
+        warn "Add that line to your $rcfile to make it permanent."
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -369,7 +396,6 @@ do_install() {
     install_binaries
     install_configs
     setup_providers
-    setup_wsl
     check_path
 
     info "Installation finished. Summary:"
@@ -411,7 +437,8 @@ do_uninstall() {
     remove_file "$PROVIDERS_JSON"
     remove_dir "$HARNESS_CONFIG_DIR"
     info "Uninstall complete."
-    info "Note: $AGENTS_HOME_BASE and system packages (apptainer, ...) were left untouched."
+    info "Note: $AGENTS_HOME_BASE, the PATH block in your shell rc file, and"
+    info "system packages (apptainer, ...) were left untouched."
 }
 
 # ---------------------------------------------------------------------------
@@ -436,6 +463,8 @@ this script):
   $CONFIG_DIR/moat-config.yaml         default sandbox configuration
                                        (an existing config is never overwritten)
   $HARNESS_CONFIG_DIR/providers.json   LLM provider specification
+  ~/.bashrc / ~/.zshrc                 PATH block for the binaries
+                                       (added only with your consent)
   $AGENTS_HOME_BASE                    agent home directories
                                        (created by moat-harness-conf)
 
