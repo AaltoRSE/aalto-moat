@@ -16,8 +16,8 @@
 # On Linux, system packages curl, tar and apptainer are installed if
 # missing, via aptdcon (PackageKit) with a sudo apt-get fallback. On
 # macOS nothing is installed: curl and tar ship with the system, and
-# Docker (the only runtime moat supports there) is only checked for --
-# if it is missing, the user is told how to install it.
+# Docker (the only runtime moat supports there) is checked for -- if
+# it is missing, the script stops with installation instructions.
 #
 # LLM provider setup (moat-harness-conf) only runs when the machine is
 # connected to the Aalto network.
@@ -177,8 +177,9 @@ check_aalto_network() {
 
 # Check that Docker is available on macOS. moat supports only the Docker
 # runtime there, and Docker Desktop cannot be installed non-interactively
-# from a script, so nothing is installed: the user is advised instead.
-# Always non-fatal so the rest of the installation can proceed.
+# from a script, so nothing is installed. A missing Docker is fatal: the
+# installation instructions are printed in a prominent block and the
+# script stops. An installed-but-not-running Docker only warns.
 check_docker_macos() {
     if ! command -v docker >/dev/null 2>&1; then
         local dmg_url
@@ -187,11 +188,21 @@ check_docker_macos() {
         else
             dmg_url="https://desktop.docker.com/mac/main/amd64/Docker.dmg"
         fi
-        warn "Docker is not installed. moat on macOS requires Docker Desktop."
-        warn "Install Docker Desktop from https://www.docker.com/products/docker-desktop/"
-        warn "or download the dmg installer for this machine directly from"
-        warn "$dmg_url"
-        warn "Then start Docker Desktop and re-run this script."
+        cat >&2 <<EOF
+################################################################################
+# Docker is not installed -- moat on macOS requires Docker Desktop.
+#
+# To install Docker Desktop:
+#   1. Download it from https://www.docker.com/products/docker-desktop/
+#      or get the dmg for this machine directly:
+#        $dmg_url
+#   2. Open Docker.dmg and drag Docker into /Applications.
+#   3. Start Docker Desktop and wait until it is running.
+#
+# Then re-run this script to continue the installation.
+################################################################################
+EOF
+        die "Installation aborted because Docker is missing."
     elif ! docker info >/dev/null 2>&1; then
         warn "Docker is installed, but its daemon is not reachable."
         warn "Start Docker Desktop, wait for it to finish starting, then re-run this script."
@@ -426,8 +437,9 @@ this script):
 On Linux, system packages curl, tar and apptainer are installed if
 missing, using aptdcon (PackageKit) or, as a fallback, sudo apt-get.
 On macOS nothing is installed: curl and tar ship with the system, and
-Docker (the only container runtime moat supports there) is checked for,
-with instructions printed if it is missing or not running.
+Docker (the only container runtime moat supports there) is checked
+for; if it is missing, the script aborts with installation
+instructions (it only warns if Docker is installed but not running).
 
 Notes:
   - LLM provider setup only runs when connected to the Aalto network;
