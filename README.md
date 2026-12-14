@@ -19,3 +19,7 @@ Check [aalto-ubuntu/README.md](aalto-ubuntu/README.md)
 ### Aalto Windows
 
 Check [aalto-windows-wsl/README.md](aalto-windows-wsl/README.md)
+
+### Aalto Mac OS X
+
+Check [aalto-mac/README.md](aalto-mac/README.md)
