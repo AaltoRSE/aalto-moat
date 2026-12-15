@@ -1,6 +1,6 @@
 # moat installer (macOS / Aalto Ubuntu)
 
-`install_moat.sh` installs the [moat](https://github.com/AaltoRSE/moat) sandbox tool user-locally — no root required (sudo is only used as a fallback when installing system packages).
+`install_moat.sh` installs the [moat](https://github.com/AaltoRSE/moat) sandbox tool user-locally.
 
 ## What gets installed where
 
@@ -12,10 +12,6 @@
 | `~/.config/moat-install/providers.json` | LLM provider specification (refreshed on every run) |
 | `~/agents-home` | agent home directories (created by `moat-harness-conf`) |
 
-On Linux, missing system packages (`curl`, `tar`, `apptainer`) are installed via `aptdcon`, falling back to `sudo apt-get install`.
-
-On macOS, nothing is installed: `curl` and `tar` ship with the system, and [Docker](https://www.docker.com/products/docker-desktop/) (the only container runtime moat supports on macOS) is only checked for — if it is missing or not running, the script prints instructions instead.
-
 All paths and download URLs are defined as variables at the top of the script.
 
 ## Usage
@@ -25,11 +21,14 @@ curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/ma
 bash install_moat.sh
 ```
 
-or from a checkout:
+After the installation, you can run an agent in the current folder with:
 
 ```bash
-./install_moat.sh [install|uninstall] [-h|--help]
+cd /my/project
+moat run -n agents opencode
 ```
+
+The agent will get access to the current folder by default.
 
 ## Notes
 
