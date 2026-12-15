@@ -1,0 +1,7 @@
+envs:
+    agents:
+        command: bash
+        home: $HOME/agents-home/
+        mountcwd: true
+        mounts:
+            - $TMPDIR/moat:$TMPDIR

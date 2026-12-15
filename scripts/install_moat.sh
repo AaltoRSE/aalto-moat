@@ -322,6 +322,10 @@ install_configs() {
 
     if [ -f "$MOAT_CONFIG" ]; then
         info "Existing config found at $MOAT_CONFIG -- leaving it untouched."
+    elif [ "$(uname -s)" = "Darwin" ]; then
+        fetch "$CONFIG_BASE_URL/moat-config-mac.yaml" "$MOAT_CONFIG"
+        info "Installed macOS config to $MOAT_CONFIG"
+        configure_runtime
     elif is_wsl; then
         fetch "$CONFIG_BASE_URL/moat-config-wsl.yaml" "$MOAT_CONFIG"
         info "Installed WSL config to $MOAT_CONFIG"
