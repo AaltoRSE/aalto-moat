@@ -23,11 +23,26 @@ curl -O -sSL https://raw.githubusercontent.com/AaltoRSE/aalto-moat/refs/heads/ma
 bash install_moat.sh
 ```
 
-or from a checkout:
+After the installation, you can run an agent in the current folder with:
 
 ```bash
-./install_moat.sh [install|uninstall] [-h|--help]
+cd /my/project
+moat run -n agents opencode
 ```
+
+You can also start vscode/vscodium with
+
+```bash
+cd /my/project
+moat run -n vscode
+```
+or
+```bash
+cd /my/project
+moat run -n vscodium
+```
+
+The agent will get access to the current folder by default.
 
 ## Notes
 
