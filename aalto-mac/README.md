@@ -2,6 +2,10 @@
 
 `install_moat.sh` installs the [moat](https://github.com/AaltoRSE/moat) sandbox tool user-locally.
 
+> [!NOTE]
+> These instructions are designed around Aalto Mac installation.
+> It is not recommended to run these on your personal Mac laptops.
+
 ## What gets installed where
 
 | Path | What |
