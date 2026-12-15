@@ -14,12 +14,22 @@ then run in a moated environment.
 
 ### Aalto Ubuntu
 
-Check [aalto-ubuntu/README.md](aalto-ubuntu/README.md)
+Check the [Aalto Ubuntu guide](aalto-ubuntu/)
 
 ### Aalto Windows
 
-Check [aalto-windows-wsl/README.md](aalto-windows-wsl/README.md)
+Check the [Aalto Windows guide](aalto-windows-wsl/)
 
 ### Aalto Mac OS X
 
-Check [aalto-mac/README.md](aalto-mac/README.md)
+Check the [Aalto Mac guide](aalto-mac/)
+
+### Triton
+
+Check the [Triton guide](triton/)
+
+## GitHub Pages
+
+The README guides are published to GitHub Pages on pushes to `main`.
+To enable deployment, select **GitHub Actions** as the source under
+**Settings > Pages > Build and deployment**.

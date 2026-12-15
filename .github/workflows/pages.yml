@@ -1,0 +1,63 @@
+name: Deploy documentation to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Prepare README pages
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          mkdir -p _pages
+          git archive HEAD | tar -x -C _pages
+          find _pages -type f -name README.md -print0 | while IFS= read -r -d '' readme; do
+            page="${readme%README.md}index.md"
+            {
+              printf '%s\n' '---' 'layout: default' '---'
+              if [ "$readme" != "_pages/README.md" ]; then
+                printf '%s\n\n' '[Home]({{ "/" | relative_url }})'
+              fi
+              cat "$readme"
+            } > "$page"
+            rm "$readme"
+          done
+          cat > _pages/_config.yml <<'EOF'
+          title: Aalto MOAT
+          theme: jekyll-theme-cayman
+          include:
+            - .wslconfig
+            - .wslgconfig
+          EOF
+          printf 'baseurl: "%s"\n' "$BASE_PATH" >> _pages/_config.yml
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./_pages
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
