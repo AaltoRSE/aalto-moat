@@ -26,7 +26,7 @@ Set-Content -Path "$env:USERPROFILE\.wslgconfig" -Value "[system-distro-env]`nWE
 
 ## Step 2: Install WSL2 and Ubuntu
 
-In the same **PowerShell** window, run to install Linux (at the end of the installation, you will be prompted to create a username and a password):
+In the same **PowerShell** window, run to install Linux (at the end of the installation, you will be prompted to **create a username and a password**; please create it, otherwise you won't be able to run VS CODE as root):
 
 ```powershell
 wsl --install -d Ubuntu
@@ -63,3 +63,9 @@ During setup, you will be prompted for your Aalto LLM Gateway API key:
    moat run -n agents   # Terminal agents (opencode, goose, etc.)
    ```
    *(Press `Y` to create folder and first time running moat will take time to build the image)*
+
+
+#### Step 4.1 Opening a project folder in `Windows` Explorer
+   - Navigate to your project folder
+   - In the navigation bar type `wsl`
+   - Run moat
