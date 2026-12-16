@@ -27,9 +27,3 @@ Check the [Aalto Mac guide](aalto-mac/)
 ### Triton
 
 Check the [Triton guide](triton/)
-
-## GitHub Pages
-
-The README guides are published to GitHub Pages on pushes to `main`.
-To enable deployment, select **GitHub Actions** as the source under
-**Settings > Pages > Build and deployment**.
